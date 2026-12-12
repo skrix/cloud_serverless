@@ -17,8 +17,12 @@ function startSensor(sensor) {
   }, sensor.interval_ms);
 }
 
+let stopping = false;
+
 // Stops sending, waits for requests still in flight, logs the final totals.
 async function stop() {
+  if (stopping) return;
+  stopping = true;
   sensorTimers.forEach(clearInterval);
   clearInterval(totalsTimer);
   await drain();
