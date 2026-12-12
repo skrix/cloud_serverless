@@ -16,3 +16,14 @@ export function nextValue(type, previous) {
   const value = clamp(previous + randomBetween(-spec.step, spec.step), spec.min, spec.max);
   return Number(value.toFixed(2));
 }
+
+export function toMessage(sensor, value) {
+  return {
+    sensor_id: sensor.id,
+    sensor_type: sensor.type,
+    value,
+    unit: TYPES[sensor.type].unit,
+    location: sensor.location,
+    measured_at: new Date().toISOString(), // ISO 8601, UTC
+  };
+}
