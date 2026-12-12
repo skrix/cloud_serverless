@@ -13,18 +13,29 @@ if (!PORT || !API_KEY) {
 
 let received = 0;
 
-createServer((req, res) => {
+async function readBody(req) {
   let body = '';
-  req.on('data', (chunk) => (body += chunk));
-  req.on('end', () => {
-    if (req.headers['x-api-key'] !== API_KEY) {
-      log(`401 ${req.method} ${req.url} invalid x-api-key`);
-      res.writeHead(401).end();
-      return;
-    }
-    const id = randomUUID();
-    received++;
-    log(`202 #${received} id=${id} ${body}`);
-    res.writeHead(202, { 'content-type': 'application/json' }).end(JSON.stringify({ message_id: id }));
-  });
-}).listen(PORT, () => log(`mock receiver on http://localhost:${PORT}`));
+  for await (const chunk of req) body += chunk;
+  return body;
+}
+
+function reply(res, status, data) {
+  res.writeHead(status, { 'content-type': 'application/json' });
+  res.end(JSON.stringify(data));
+}
+
+async function handle(req, res) {
+  if (req.headers['x-api-key'] !== API_KEY) {
+    log(`401 ${req.method} ${req.url} invalid x-api-key`);
+    reply(res, 401, { message: 'invalid x-api-key' });
+    return;
+  }
+
+  const body = await readBody(req);
+  const messageId = randomUUID();
+  received++;
+  log(`202 #${received} id=${messageId} ${body}`);
+  reply(res, 202, { message_id: messageId });
+}
+
+createServer(handle).listen(PORT, () => log(`mock receiver on http://localhost:${PORT}`));
