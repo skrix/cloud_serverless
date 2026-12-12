@@ -1,7 +1,11 @@
 {
   "name": "sensor-emulator",
   "version": "1.0.0",
+  "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
   "scripts": {
     "start": "node --env-file-if-exists=.env src/index.js",
     "mock": "node --env-file-if-exists=.env src/mock.js"
