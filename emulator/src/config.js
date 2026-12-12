@@ -15,7 +15,7 @@ export const config = {
   apiKey: process.env.API_KEY,
   // Unset or empty: 30 s. 0: until Ctrl+C.
   durationSeconds: Number(process.env.DURATION_SECONDS || DEFAULT_DURATION_SECONDS),
-  sensors: JSON.parse(readFileSync(process.env.SENSORS_FILE ?? new URL('../sensors.json', import.meta.url), 'utf8')),
+  sensors: JSON.parse(readFileSync(process.env.SENSORS_FILE ?? 'sensors.json', 'utf8')),
 };
 
 if (!config.ingestUrl || !config.apiKey) fail('INGEST_URL and API_KEY are required');
