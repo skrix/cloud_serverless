@@ -20,13 +20,18 @@ export const config = {
 
 if (!config.ingestUrl || !config.apiKey) fail('INGEST_URL and API_KEY are required');
 
+const isKnownType = (type) => type in TYPES;
+const isValidInterval = (ms) => Number.isInteger(ms) && ms >= MIN_INTERVAL_MS && ms <= MAX_INTERVAL_MS;
+
 if (!Number.isInteger(config.durationSeconds) || config.durationSeconds < 0) {
   fail('DURATION_SECONDS must be a whole number of seconds, 0 or more');
 }
 
-for (const { id, type, interval_ms: ms } of config.sensors) {
-  if (!TYPES[type]) fail(`${id}: unknown type "${type}"`);
-  if (!Number.isInteger(ms) || ms < MIN_INTERVAL_MS || ms > MAX_INTERVAL_MS) {
-    fail(`${id}: interval_ms must be ${MIN_INTERVAL_MS}..${MAX_INTERVAL_MS}`);
+for (const sensor of config.sensors) {
+  if (!isKnownType(sensor.type)) {
+    fail(`${sensor.id}: unknown type "${sensor.type}"`);
+  }
+  if (!isValidInterval(sensor.interval_ms)) {
+    fail(`${sensor.id}: interval_ms must be ${MIN_INTERVAL_MS}..${MAX_INTERVAL_MS}`);
   }
 }
