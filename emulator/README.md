@@ -21,7 +21,7 @@ messages were sent and how many failed. Node.js 24, no dependencies.
 |--------------------|----------------|----------------------------------|
 | `INGEST_URL`       | required       | where measurements are sent      |
 | `API_KEY`          | required       | sent in the `x-api-key` header   |
-| `DURATION_SECONDS` | `0`            | stop after this many seconds; `0` = until Ctrl+C |
+| `DURATION_SECONDS` | `30`           | stop after this many seconds; `0` = until Ctrl+C |
 | `SENSORS_FILE`     | `sensors.json` | sensor ids, types, intervals, locations |
 
 ## Run
@@ -39,7 +39,7 @@ With Docker Compose, emulator and mock together:
 
 ```sh
 cd emulator
-docker compose up --build                  # DURATION_SECONDS=60 docker compose up for a shorter run
+docker compose up --build                  # DURATION_SECONDS=120 docker compose up for a longer run
 ```
 
 Against the cloud endpoint:

@@ -3,6 +3,7 @@ import { TYPES } from './sensors.js';
 
 const MIN_INTERVAL_MS = 20;
 const MAX_INTERVAL_MS = 100;
+const DEFAULT_DURATION_SECONDS = 30;
 
 function fail(message) {
   console.error(`config error: ${message}`);
@@ -12,11 +13,16 @@ function fail(message) {
 export const config = {
   ingestUrl: process.env.INGEST_URL,
   apiKey: process.env.API_KEY,
-  durationSeconds: Number(process.env.DURATION_SECONDS ?? 0), // 0 = until Ctrl+C
+  // Unset or empty: 30 s. 0: until Ctrl+C.
+  durationSeconds: Number(process.env.DURATION_SECONDS || DEFAULT_DURATION_SECONDS),
   sensors: JSON.parse(readFileSync(process.env.SENSORS_FILE ?? new URL('../sensors.json', import.meta.url), 'utf8')),
 };
 
 if (!config.ingestUrl || !config.apiKey) fail('INGEST_URL and API_KEY are required');
+
+if (!Number.isInteger(config.durationSeconds) || config.durationSeconds < 0) {
+  fail('DURATION_SECONDS must be a whole number of seconds, 0 or more');
+}
 
 for (const { id, type, interval_ms: ms } of config.sensors) {
   if (!TYPES[type]) fail(`${id}: unknown type "${type}"`);

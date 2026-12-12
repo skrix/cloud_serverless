@@ -14,6 +14,6 @@ services:
     environment:
       INGEST_URL: http://mock:8080/measurements
       API_KEY: dev-key
-      DURATION_SECONDS: ${DURATION_SECONDS:-600}
+      DURATION_SECONDS: ${DURATION_SECONDS:-}   # empty = default 30 s
     depends_on:
       - mock
