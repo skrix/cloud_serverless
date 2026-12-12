@@ -1,11 +1,9 @@
 import { config } from './config.js';
 import { log } from './log.js';
 import { nextValue, toMessage } from './sensors.js';
-import { send, drain, stats } from './sender.js';
+import { send, drain, totals } from './sender.js';
 
 const TOTALS_EVERY_MS = 5000;
-
-const totals = () => `sent=${stats.sent} errors=${stats.errors}`;
 
 // Sends one measurement every interval_ms. Sends are not awaited: a slow response
 // must not delay the next measurement.

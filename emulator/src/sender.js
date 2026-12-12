@@ -3,8 +3,10 @@ import { log } from './log.js';
 
 const REQUEST_TIMEOUT_MS = 5000;
 
-export const stats = { sent: 0, errors: 0 };
+const stats = { sent: 0, errors: 0 };
 const inFlight = new Set();
+
+export const totals = () => `sent=${stats.sent} errors=${stats.errors}`;
 
 // Starts sending one message and returns right away; the response is handled in post().
 export function send(message) {
