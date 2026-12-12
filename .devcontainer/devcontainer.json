@@ -22,16 +22,16 @@
     }
   },
   "postCreateCommand": ".devcontainer/post-create.sh",
-  "forwardPorts": [
-    8080
-  ],
   "customizations": {
     "vscode": {
       "extensions": [
         "hashicorp.terraform",
         "ms-azuretools.vscode-docker",
         "dbaeumer.vscode-eslint"
-      ]
+      ],
+      "settings": {
+        "remote.autoForwardPorts": false
+      }
     }
   }
 }
