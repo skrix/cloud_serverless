@@ -22,27 +22,35 @@ export async function drain() {
   await Promise.allSettled(inFlight);
 }
 
-// POSTs one message and logs the response. Never throws: failures are counted as errors.
+// Sends one message, then counts and logs the outcome. Never throws.
 async function post(message) {
   const label = `${message.sensor_id} ${message.value} ${message.unit}`;
   const started = Date.now();
-  const elapsed = () => `${Date.now() - started} ms`;
   try {
-    const res = await fetch(config.ingestUrl, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': config.apiKey },
-      body: JSON.stringify(message),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
-    const body = await res.text();
-    if (res.ok) {
+    const { ok, status, body } = await request(message);
+    if (ok) {
       stats.sent++;
     } else {
       stats.errors++;
     }
-    log(`${label} -> ${res.status} ${elapsed()} ${body}`);
+    log(`${label} -> ${status} ${elapsedSince(started)} ${body}`);
   } catch (err) {
     stats.errors++;
-    log(`${label} -> ERROR ${elapsed()} ${err.message}`);
+    log(`${label} -> ERROR ${elapsedSince(started)} ${err.message}`);
   }
+}
+
+// The HTTP call. Throws when there is no response: receiver down, network error, timeout.
+async function request(message) {
+  const res = await fetch(config.ingestUrl, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': config.apiKey },
+    body: JSON.stringify(message),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  return { ok: res.ok, status: res.status, body: await res.text() };
+}
+
+function elapsedSince(started) {
+  return `${Date.now() - started} ms`;
 }
