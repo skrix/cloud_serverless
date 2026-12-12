@@ -3,6 +3,7 @@ import { log } from './log.js';
 
 const REQUEST_TIMEOUT_MS = 5000;
 
+// sent: accepted by the receiver (2xx). errors: any other status, or no response at all.
 const stats = { sent: 0, errors: 0 };
 const inFlight = new Set();
 
@@ -23,6 +24,7 @@ export async function drain() {
 async function post(message) {
   const label = `${message.sensor_id} ${message.value} ${message.unit}`;
   const started = Date.now();
+  const elapsed = () => `${Date.now() - started} ms`;
   try {
     const res = await fetch(config.ingestUrl, {
       method: 'POST',
@@ -31,16 +33,14 @@ async function post(message) {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     const body = await res.text();
-    const ms = Date.now() - started;
     if (res.ok) {
       stats.sent++;
     } else {
       stats.errors++;
     }
-    log(`${label} -> ${res.status} ${ms} ms ${body}`);
+    log(`${label} -> ${res.status} ${elapsed()} ${body}`);
   } catch (err) {
-    const ms = Date.now() - started;
     stats.errors++;
-    log(`${label} -> ERROR ${ms} ms ${err.message}`);
+    log(`${label} -> ERROR ${elapsed()} ${err.message}`);
   }
 }
