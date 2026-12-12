@@ -1,0 +1,20 @@
+[
+  {
+    "id": "temperature-01",
+    "type": "temperature",
+    "interval_ms": 60,
+    "location": { "lat": 50.4501, "lon": 30.5234 }
+  },
+  {
+    "id": "humidity-01",
+    "type": "humidity",
+    "interval_ms": 80,
+    "location": { "lat": 50.4547, "lon": 30.5238 }
+  },
+  {
+    "id": "light-01",
+    "type": "light",
+    "interval_ms": 100,
+    "location": { "lat": 50.4433, "lon": 30.5175 }
+  }
+]
