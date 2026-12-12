@@ -1,0 +1,15 @@
+output "ingest_url" {
+  description = "INGEST_URL for the emulator"
+  value       = "${aws_apigatewayv2_api.main.api_endpoint}/measurements"
+}
+
+output "api_key" {
+  description = "API_KEY for the emulator: terraform output -raw api_key"
+  value       = random_password.api_key.result
+  sensitive   = true
+}
+
+output "queue_url" {
+  description = "Measurements queue, for checking messages with the AWS CLI"
+  value       = aws_sqs_queue.measurements.url
+}
