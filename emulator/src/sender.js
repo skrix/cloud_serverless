@@ -5,19 +5,21 @@ const REQUEST_TIMEOUT_MS = 5000;
 
 // sent: accepted by the receiver (2xx). errors: any other status, or no response at all.
 const stats = { sent: 0, errors: 0 };
+// Requests started but not finished yet; drain() waits for them.
 const inFlight = new Set();
 
 export const totals = () => `sent=${stats.sent} errors=${stats.errors}`;
 
-// Starts sending one message and returns right away; the response is handled in post().
+// Starts sending one message and returns right away, without waiting for the response.
 export function send(message) {
-  const request = post(message).finally(() => inFlight.delete(request));
+  const request = post(message);
   inFlight.add(request);
+  request.finally(() => inFlight.delete(request));
 }
 
 // Resolves when every request already started has finished.
 export async function drain() {
-  await Promise.allSettled([...inFlight]);
+  await Promise.allSettled(inFlight);
 }
 
 // POSTs one message and logs the response. Never throws: failures are counted as errors.
