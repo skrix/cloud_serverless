@@ -2,28 +2,43 @@ import { config } from './config.js';
 import { log } from './log.js';
 import { nextValue, toMessage } from './sensors.js';
 import { send, drain, totals } from './sender.js';
+import { startCamera, MIN_PERIOD_SECONDS, MAX_PERIOD_SECONDS } from './camera.js';
 
 const TOTALS_EVERY_MS = 5000;
 
-let sensorTimers = [];
+let stopSensors = []; // one stop function per sensor
 let totalsTimer;
 let stopping = false;
 
+// Starts one sensor. Returns a function that stops it.
+function startSensor(sensor) {
+  return sensor.type === 'camera' ? startCamera(sensor) : startValueSensor(sensor);
+}
+
 // Sends one measurement every interval_ms. Sends are not awaited:
 // a slow response must not delay the next measurement.
-function startSensor(sensor) {
+function startValueSensor(sensor) {
   let value; // previous value of this sensor
-  return setInterval(() => {
+  const timer = setInterval(() => {
     value = nextValue(sensor.type, value);
     send(toMessage(sensor, value));
   }, sensor.interval_ms);
+  return () => clearInterval(timer);
+}
+
+// For the start log line: "light-01 every 100 ms".
+function describe(sensor) {
+  const period = sensor.type === 'camera'
+    ? `${MIN_PERIOD_SECONDS}-${MAX_PERIOD_SECONDS} s`
+    : `${sensor.interval_ms} ms`;
+  return `${sensor.id} every ${period}`;
 }
 
 function start() {
-  const schedule = config.sensors.map((sensor) => `${sensor.id} every ${sensor.interval_ms} ms`);
+  const schedule = config.sensors.map(describe);
   log(`sending to ${config.ingestUrl}: ${schedule.join(', ')}`);
 
-  sensorTimers = config.sensors.map(startSensor);
+  stopSensors = config.sensors.map(startSensor);
   totalsTimer = setInterval(() => log(`total: ${totals()}`), TOTALS_EVERY_MS);
 }
 
@@ -34,7 +49,7 @@ async function stop() {
   if (stopping) return;
   stopping = true;
 
-  sensorTimers.forEach(clearInterval);
+  stopSensors.forEach((stopSensor) => stopSensor());
   clearInterval(totalsTimer);
   await drain();
   log(`done: ${totals()}`);

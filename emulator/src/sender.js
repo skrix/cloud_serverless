@@ -14,9 +14,18 @@ export const totals = () => `sent=${stats.sent} errors=${stats.errors}`;
 // Starts sending one message and returns right away,
 // without waiting for the response.
 export function send(message) {
-  const request = post(message);
-  inFlight.add(request);
-  request.finally(() => inFlight.delete(request));
+  track(post(message));
+}
+
+// A failure outside send() (a camera upload) counts as an error too.
+export function countError() {
+  stats.errors++;
+}
+
+// Lets drain() wait for this work too (camera uploads).
+export function track(work) {
+  inFlight.add(work);
+  work.finally(() => inFlight.delete(work));
 }
 
 // Resolves when every request already started has finished.
