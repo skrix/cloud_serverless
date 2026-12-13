@@ -16,13 +16,14 @@ processor ──INSERT──► Aurora (measurements) ◄──SELECT── hist
 |---------|-----|-------------|
 | `id` | `bigint` identity | первинний ключ |
 | `sensor_id` | `text` | ідентифікатор датчика |
-| `sensor_type` | `text` | `temperature`, `humidity`, `light` |
+| `sensor_type` | `text` | `temperature`, `humidity`, `light`, `camera` |
 | `value` | `double precision` | значення після обробки (температура — завжди в °C) |
-| `unit` | `text` | одиниця після обробки: `Cel`, `%`, `lx` |
+| `unit` | `text` | одиниця після обробки: `Cel`, `%`, `lx`, `By` |
 | `lat`, `lon` | `double precision` | координати датчика |
 | `measured_at` | `timestamptz` | час вимірювання |
 | `delta` | `double precision`, може бути `NULL` | зміна від попереднього вимірювання (освітленість) |
 | `anomaly` | `text`, може бути `NULL` | чому значення незвичне; `NULL` — норма |
+| `object_key` | `text`, може бути `NULL` | камера: ключ зображення в S3, саме зображення в базі не зберігається ([BLOB.md](BLOB.md)) |
 | `processed_at` | `timestamptz` | коли записано |
 
 ```sql
@@ -37,7 +38,9 @@ CONSTRAINT measurements_sensor_time UNIQUE (sensor_id, measured_at)
   спершу визначити, в якій таблиці датчик, або перебрати всі.
 - **Новий тип датчика з такими самими полями не змінює схему** — лише код обробки.
 - **Поля, специфічні для типу, — рідкісні й необов'язкові.** `delta` заповнюється лише для
-  освітленості, в інших — `NULL`. `NULL` у PostgreSQL майже не займає місця.
+  освітленості, `object_key` — лише для камери, в інших — `NULL`. `NULL` у PostgreSQL майже
+  не займає місця. Камера додала одну колонку (`ALTER TABLE ... ADD COLUMN IF NOT EXISTS`),
+  а не нову таблицю.
 
 Окремі таблиці мали б сенс, якби типи мали зовсім різні поля, або дані одного типу треба було б
 зберігати чи видаляти інакше (наприклад, температуру тримати роками, а освітленість — тиждень).
