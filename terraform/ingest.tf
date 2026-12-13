@@ -14,6 +14,7 @@ data "archive_file" "ingest" {
     for_each = [
       "ingest/index.mjs",
       "ingest/validate.mjs",
+      "lib/api-key.mjs",
       "lib/http.mjs",
     ]
     content {
