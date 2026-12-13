@@ -5,10 +5,15 @@ import { query } from '../lib/db.mjs';
 
 const SCHEMA = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
 
-// Creates the table if it does not exist yet.
+// The Data API runs one statement per call:
+// split the file at the semicolons that end a line.
+const STATEMENTS = SCHEMA.split(/;\s*$/m).map((s) => s.trim()).filter(Boolean);
+
+// Creates the table if it does not exist yet, then adds
+// columns that came later. Safe to run again.
 export async function createTable() {
-  await query(SCHEMA);
-  return 'schema applied';
+  for (const statement of STATEMENTS) await query(statement);
+  return `schema applied: ${STATEMENTS.length} statements`;
 }
 
 // Rows and anomalies per sensor type.
