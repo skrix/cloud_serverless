@@ -24,3 +24,15 @@ export async function latest() {
   const { rows } = await query('SELECT * FROM measurements ORDER BY processed_at DESC LIMIT 10');
   return rows;
 }
+
+// How Postgres runs a history query: shows that it reads the (sensor_id, measured_at) index.
+export async function explainHistory(sensorId) {
+  const { rows } = await query(
+    `EXPLAIN ANALYZE
+     SELECT * FROM measurements
+     WHERE sensor_id = :sensor_id AND measured_at >= now() - interval '1 day'
+     ORDER BY measured_at DESC LIMIT 100`,
+    { sensor_id: sensorId },
+  );
+  return rows.map((row) => row['QUERY PLAN']);
+}
