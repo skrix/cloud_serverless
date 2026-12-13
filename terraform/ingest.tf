@@ -78,7 +78,7 @@ resource "aws_lambda_function" "ingest" {
   depends_on = [aws_cloudwatch_log_group.ingest, aws_iam_role_policy_attachment.ingest_logs]
 }
 
-# Shared by the emulator and the ingest Lambda;
+# Shared by the emulator, ingest and upload-url;
 # stored only in the Terraform state.
 resource "random_password" "api_key" {
   length  = 32
