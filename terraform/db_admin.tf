@@ -42,3 +42,15 @@ resource "aws_lambda_function" "db_admin" {
 
   depends_on = [aws_cloudwatch_log_group.db_admin, aws_iam_role_policy_attachment.db_admin_logs]
 }
+
+# Creates the table on apply, and again whenever schema.sql changes.
+resource "aws_lambda_invocation" "migrate" {
+  function_name = aws_lambda_function.db_admin.function_name
+  input         = jsonencode({ action = "migrate" })
+
+  triggers = {
+    schema = filesha256("${path.module}/../functions/db-admin/schema.sql")
+  }
+
+  depends_on = [aws_rds_cluster_instance.main, aws_iam_role_policy.db_admin_db]
+}
