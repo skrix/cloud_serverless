@@ -16,6 +16,7 @@ data "archive_file" "ingest" {
       "ingest/validate.mjs",
       "lib/api-key.mjs",
       "lib/http.mjs",
+      "lib/images.mjs",
     ]
     content {
       content  = file("${local.functions_dir}/${source.value}")
