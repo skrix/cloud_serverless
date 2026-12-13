@@ -55,6 +55,7 @@ docs/          документація до завдань
 
 | Файл | Про що |
 |---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | огляд і модулі коду |
 | [docs/INGEST.md](docs/INGEST.md) | приймач і черга |
 | [docs/PROCESSING.md](docs/PROCESSING.md) | обробка повідомлень |
 | [docs/DATA.md](docs/DATA.md) | реляційна база і історія |
