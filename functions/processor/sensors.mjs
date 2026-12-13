@@ -2,7 +2,9 @@
 // Each function returns what is stored:
 // { value, unit, delta, anomaly }:
 // delta only for light, anomaly is why the value is unusual or null.
+// A camera's value is the image size in bytes (UCUM: By).
 import { query } from '../lib/db.mjs';
+import { imageSize } from './images.mjs';
 
 const TEMPERATURE_RANGE = { min: -40, max: 60 }; // Cel
 const HUMIDITY_RANGE = { min: 0, max: 100 }; // %
@@ -46,6 +48,17 @@ export const PROCESSORS = {
     const delta = round(value - previous);
     const anomaly = Math.abs(delta) > LIGHT_MAX_JUMP ? `jump of ${delta} lx` : null;
     return { value, unit, delta, anomaly };
+  },
+
+  // The image is already in S3: check it is there.
+  // The stored size is the value; a different size in the message
+  // is an anomaly.
+  async camera({ value, unit, object_key }) {
+    if (unit !== 'By') throw unknownUnit('camera', unit);
+
+    const size = await imageSize(object_key);
+    const anomaly = size !== value ? `sent ${value} By, stored ${size} By` : null;
+    return { value: size, unit, anomaly };
   },
 };
 

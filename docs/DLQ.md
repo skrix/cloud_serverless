@@ -51,10 +51,10 @@ ingest ──► measurements ──► processor ──► Aurora
 
 ```sh
 cd terraform
-URL=$(terraform output -raw ingest_url)
+API=$(terraform output -raw api_url)
 KEY=$(terraform output -raw api_key)
 
-curl -X POST "$URL" -H "x-api-key: $KEY" -H 'content-type: application/json' \
+curl -X POST "$API/measurements" -H "x-api-key: $KEY" -H 'content-type: application/json' \
   -d '{"sensor_id":"temperature-bad","sensor_type":"temperature","value":70.1,"unit":"F",
        "location":{"lat":50.45,"lon":30.52},"measured_at":"2026-12-13T12:00:01Z"}'
 # {"message_id":"7f8704ec-c70d-41a6-837e-ce33aba9601a"}  — 202

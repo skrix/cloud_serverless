@@ -31,11 +31,12 @@
 | Поле | Тип | Правило |
 |------|-----|---------|
 | `sensor_id` | рядок | не порожній |
-| `sensor_type` | рядок | одне з `temperature`, `humidity`, `light` |
+| `sensor_type` | рядок | одне з `temperature`, `humidity`, `light`, `camera` |
 | `value` | число | скінченне число (`"21"` як рядок відхиляється) |
-| `unit` | рядок | не порожній: емулятор надсилає `Cel`, `%`, `lx` (коди [UCUM](https://ucum.org)) |
+| `unit` | рядок | не порожній: емулятор надсилає `Cel`, `%`, `lx`, `By` (коди [UCUM](https://ucum.org)) |
 | `location` | об'єкт | `lat` від −90 до 90, `lon` від −180 до 180 |
 | `measured_at` | рядок | ISO 8601 в UTC із `Z` в кінці: `2026-12-12T20:44:54Z` або з мілісекундами |
+| `object_key` | рядок | лише для камери: ключ зображення в S3 у теці цього датчика, `camera/{sensor_id}/…` ([BLOB.md](BLOB.md)) |
 
 `measured_at` має бути реальною датою: `2026-02-30T00:00:00Z` відхиляється, хоча `Date.parse`
 у JavaScript його приймає і перетворює на 2 березня. Час зі зміщенням (`+02:00`) теж
@@ -59,10 +60,10 @@
 
 ```sh
 cd terraform
-URL=$(terraform output -raw ingest_url)
+API=$(terraform output -raw api_url)
 KEY=$(terraform output -raw api_key)
 
-curl -i -X POST "$URL" \
+curl -i -X POST "$API/measurements" \
   -H "x-api-key: $KEY" \
   -H "content-type: application/json" \
   -d '{"sensor_id":"temperature-01","sensor_type":"temperature","value":21.37,"unit":"Cel",
@@ -86,7 +87,7 @@ content-type: application/json
 Некоректне повідомлення повертає всі помилки одразу:
 
 ```sh
-curl -X POST "$URL" -H "x-api-key: $KEY" \
+curl -X POST "$API/measurements" -H "x-api-key: $KEY" \
   -d '{"sensor_id":"t-1","sensor_type":"pressure","value":"21","unit":"Cel",
        "location":{"lat":91,"lon":0},"measured_at":"2026-12-12 20:44"}'
 ```
@@ -104,7 +105,7 @@ curl -X POST "$URL" -H "x-api-key: $KEY" \
 ```sh
 cd emulator
 docker compose run --rm --no-deps \
-  -e INGEST_URL="$(terraform -chdir=../terraform output -raw ingest_url)" \
+  -e API_URL="$(terraform -chdir=../terraform output -raw api_url)" \
   -e API_KEY="$(terraform -chdir=../terraform output -raw api_key)" \
   emulator
 ```

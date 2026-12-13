@@ -1,5 +1,6 @@
 # Public HTTP endpoints, one route per Lambda:
 #   POST /measurements                    -> ingest
+#   POST /uploads                         -> upload-url (S3 presigned POST)
 #   GET  /sensors/{sensor_id}/history     -> history (Aurora)
 #   GET  /sensors/{sensor_id}/raw-history -> raw-history (DynamoDB)
 
@@ -82,4 +83,25 @@ resource "aws_lambda_permission" "api_raw_history" {
   function_name = aws_lambda_function.raw_history.function_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.main.execution_arn}/*/GET/sensors/{sensor_id}/raw-history"
+}
+
+resource "aws_apigatewayv2_integration" "upload_url" {
+  api_id                 = aws_apigatewayv2_api.main.id
+  integration_type       = "AWS_PROXY"
+  integration_uri        = aws_lambda_function.upload_url.invoke_arn
+  payload_format_version = "2.0"
+}
+
+resource "aws_apigatewayv2_route" "upload_url" {
+  api_id    = aws_apigatewayv2_api.main.id
+  route_key = "POST /uploads"
+  target    = "integrations/${aws_apigatewayv2_integration.upload_url.id}"
+}
+
+# Lets API Gateway invoke the Lambda, for this route only.
+resource "aws_lambda_permission" "api_upload_url" {
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.upload_url.function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.main.execution_arn}/*/POST/uploads"
 }

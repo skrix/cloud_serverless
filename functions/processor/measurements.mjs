@@ -5,9 +5,10 @@ import { query } from '../lib/db.mjs';
 // a message delivered twice hits the unique (sensor_id, measured_at)
 // and inserts nothing.
 const INSERT = `
-  INSERT INTO measurements (sensor_id, sensor_type, value, unit, lat, lon, measured_at, delta, anomaly)
+  INSERT INTO measurements (sensor_id, sensor_type, value, unit, lat, lon,
+                            measured_at, delta, anomaly, object_key)
   VALUES (:sensor_id, :sensor_type, :value, :unit, :lat, :lon,
-          CAST(:measured_at AS timestamptz), :delta, :anomaly)
+          CAST(:measured_at AS timestamptz), :delta, :anomaly, :object_key)
   ON CONFLICT (sensor_id, measured_at) DO NOTHING`;
 
 // The table row: the message's fields,
@@ -23,6 +24,7 @@ export function toRow(message, { value, unit, delta, anomaly }) {
     measured_at: message.measured_at,
     delta,
     anomaly,
+    object_key: message.object_key, // camera only
   };
 }
 

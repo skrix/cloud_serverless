@@ -14,7 +14,9 @@ data "archive_file" "ingest" {
     for_each = [
       "ingest/index.mjs",
       "ingest/validate.mjs",
+      "lib/api-key.mjs",
       "lib/http.mjs",
+      "lib/images.mjs",
     ]
     content {
       content  = file("${local.functions_dir}/${source.value}")
@@ -77,7 +79,7 @@ resource "aws_lambda_function" "ingest" {
   depends_on = [aws_cloudwatch_log_group.ingest, aws_iam_role_policy_attachment.ingest_logs]
 }
 
-# Shared by the emulator and the ingest Lambda;
+# Shared by the emulator, ingest and upload-url;
 # stored only in the Terraform state.
 resource "random_password" "api_key" {
   length  = 32

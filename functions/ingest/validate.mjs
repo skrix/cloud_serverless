@@ -1,4 +1,6 @@
-export const SENSOR_TYPES = ['temperature', 'humidity', 'light'];
+import { imageFolder } from '../lib/images.mjs';
+
+export const SENSOR_TYPES = ['temperature', 'humidity', 'light', 'camera'];
 
 // ISO 8601 in UTC, e.g.:
 //   2026-12-12T21:07:48Z
@@ -37,7 +39,19 @@ const FIELDS = {
 export function validate(message) {
   if (!isObject(message)) return ['body must be a JSON object'];
 
-  return Object.entries(FIELDS)
+  const problems = Object.entries(FIELDS)
     .filter(([name, { check }]) => !check(message[name]))
     .map(([name, { rule }]) => `${name} must be ${rule}`);
+
+  if (message.sensor_type === 'camera' && !isOwnImage(message)) {
+    problems.push(`object_key must be an image in ${imageFolder('<sensor_id>')}`);
+  }
+  return problems;
+}
+
+// A camera message refers to an image the sensor uploaded:
+// only keys in its own folder are accepted.
+function isOwnImage({ sensor_id, object_key }) {
+  if (typeof sensor_id !== 'string' || typeof object_key !== 'string') return false;
+  return object_key.startsWith(imageFolder(sensor_id));
 }

@@ -1,11 +1,11 @@
 // Ingest: checks x-api-key, validates the measurement
 // and puts it on the queue unchanged.
-import { timingSafeEqual } from 'node:crypto';
 import { SQSClient, SendMessageCommand } from '@aws-sdk/client-sqs';
-import { reply } from '../lib/http.mjs';
+import { readBody, parseJson, reply } from '../lib/http.mjs';
+import { hasValidKey } from '../lib/api-key.mjs';
 import { validate } from './validate.mjs';
 
-const { QUEUE_URL, API_KEY } = process.env;
+const { QUEUE_URL } = process.env;
 // Created once per Lambda instance, reused across requests
 const sqs = new SQSClient();
 
@@ -21,29 +21,6 @@ export async function handler(event) {
 
   const messageId = await sendToQueue(body);
   return reply(202, { message_id: messageId });
-}
-
-// Constant-time comparison:
-// the response time does not reveal how much of the key matched.
-function hasValidKey(headers) {
-  const given = Buffer.from(headers?.['x-api-key'] ?? '');
-  const expected = Buffer.from(API_KEY);
-  return given.length === expected.length && timingSafeEqual(given, expected);
-}
-
-function readBody(event) {
-  const body = event.body ?? '';
-  return event.isBase64Encoded ? Buffer.from(body, 'base64').toString('utf8') : body;
-}
-
-// Returns undefined when the text is not valid JSON:
-// JSON itself can never produce undefined.
-function parseJson(text) {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
 }
 
 // The message goes to the queue as received:

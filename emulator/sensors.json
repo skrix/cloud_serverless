@@ -16,5 +16,10 @@
     "type": "light",
     "interval_ms": 100,
     "location": { "lat": 50.4433, "lon": 30.5175 }
+  },
+  {
+    "id": "camera-01",
+    "type": "camera",
+    "location": { "lat": 50.4489, "lon": 30.526 }
   }
 ]

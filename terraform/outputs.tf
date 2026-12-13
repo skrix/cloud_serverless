@@ -1,6 +1,6 @@
-output "ingest_url" {
-  description = "INGEST_URL for the emulator"
-  value       = "${aws_apigatewayv2_api.main.api_endpoint}/measurements"
+output "api_url" {
+  description = "API_URL for the emulator: routes are in api.tf"
+  value       = aws_apigatewayv2_api.main.api_endpoint
 }
 
 output "api_key" {
@@ -14,17 +14,12 @@ output "queue_url" {
   value       = aws_sqs_queue.measurements.url
 }
 
-output "history_url" {
-  description = "History of one sensor: replace {sensor_id}, add ?from=&to=&limit="
-  value       = "${aws_apigatewayv2_api.main.api_endpoint}/sensors/{sensor_id}/history"
-}
-
 output "dlq_url" {
   description = "Dead-letter queue: messages the processor failed 3 times"
   value       = aws_sqs_queue.measurements_dlq.url
 }
 
-output "raw_history_url" {
-  description = "Raw history from DynamoDB: replace {sensor_id}, add ?from=&to=&limit="
-  value       = "${aws_apigatewayv2_api.main.api_endpoint}/sensors/{sensor_id}/raw-history"
+output "images_bucket" {
+  description = "S3 bucket with the camera images"
+  value       = aws_s3_bucket.images.bucket
 }
