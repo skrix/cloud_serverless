@@ -4,6 +4,25 @@ locals {
   processor_name = "${var.project}-processor"
 }
 
+# The function's code: its own files plus the shared ones from lib/.
+data "archive_file" "processor" {
+  type        = "zip"
+  output_path = "${path.module}/build/processor.zip"
+
+  dynamic "source" {
+    for_each = [
+      "processor/index.mjs",
+      "processor/sensors.mjs",
+      "processor/measurements.mjs",
+      "lib/db.mjs",
+    ]
+    content {
+      content  = file("${local.functions_dir}/${source.value}")
+      filename = source.value
+    }
+  }
+}
+
 resource "aws_iam_role" "processor" {
   name               = local.processor_name
   assume_role_policy = local.lambda_assume_role_policy
@@ -47,8 +66,8 @@ resource "aws_lambda_function" "processor" {
   runtime          = "nodejs24.x"
   architectures    = ["arm64"]
   handler          = "processor/index.handler"
-  filename         = data.archive_file.db_function["processor"].output_path
-  source_code_hash = data.archive_file.db_function["processor"].output_base64sha256
+  filename         = data.archive_file.processor.output_path
+  source_code_hash = data.archive_file.processor.output_base64sha256
   memory_size      = 256
   timeout          = 60 # room to wait for a paused database to resume
 
