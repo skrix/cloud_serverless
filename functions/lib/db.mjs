@@ -1,17 +1,22 @@
-// Database access through the RDS Data API: SQL is sent over HTTPS to Aurora, which runs it on
-// its own pooled connections. No database connections, drivers or network setup in the function.
+// Database access through the RDS Data API:
+// SQL goes over HTTPS to Aurora,
+// which runs it on its own pooled connections.
+// No database connections, drivers or network setup in the function.
 import { setTimeout as sleep } from 'node:timers/promises';
 import { RDSDataClient, ExecuteStatementCommand } from '@aws-sdk/client-rds-data';
 
 const { DB_CLUSTER_ARN, DB_SECRET_ARN, DB_NAME } = process.env;
-const client = new RDSDataClient(); // part of the Lambda Node.js runtime
+// Part of the Lambda Node.js runtime
+const client = new RDSDataClient();
 
-// A paused database (0 capacity) takes about 15 s to resume. Meanwhile the Data API answers with
-// DatabaseResumingException: wait and retry, for up to 8 × 5 s = 40 s.
+// A paused database (0 capacity) takes about 15 s to resume.
+// Meanwhile the Data API answers with DatabaseResumingException:
+// wait and retry, for up to 8 × 5 s = 40 s.
 const RESUME_RETRIES = 8;
 const RESUME_WAIT_MS = 5000;
 
-// Runs one SQL statement with named parameters and returns { rows, rowCount }:
+// Runs one SQL statement with named parameters.
+// Returns { rows, rowCount }:
 //   query('SELECT * FROM measurements WHERE sensor_id = :id', { id: 'light-01' })
 export async function query(sql, params = {}) {
   const result = await send(
@@ -21,7 +26,8 @@ export async function query(sql, params = {}) {
       database: DB_NAME,
       sql,
       parameters: Object.entries(params).map(([name, value]) => ({ name, value: toField(value) })),
-      formatRecordsAs: 'JSON', // rows as one JSON string, instead of typed values per column
+      // Rows as one JSON string, instead of typed values per column
+      formatRecordsAs: 'JSON',
     }),
   );
 
@@ -31,8 +37,9 @@ export async function query(sql, params = {}) {
   };
 }
 
-// The Data API needs each value's type. Strings are sent as text: SQL casts them where another
-// type is needed, e.g. CAST(:measured_at AS timestamptz).
+// The Data API needs each value's type. Strings are sent as text:
+// SQL casts them where another type is needed, e.g.
+// CAST(:measured_at AS timestamptz).
 function toField(value) {
   if (value === null || value === undefined) return { isNull: true };
   if (Number.isInteger(value)) return { longValue: value };

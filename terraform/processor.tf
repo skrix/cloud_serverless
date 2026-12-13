@@ -1,4 +1,6 @@
-# Processor: reads the queue in batches, processes each measurement and saves it to the database.
+# Processor: reads the queue in batches.
+# Saves each message raw to DynamoDB,
+# processes it and saves the result to Aurora.
 
 locals {
   processor_name = "${var.project}-processor"
@@ -14,7 +16,9 @@ data "archive_file" "processor" {
       "processor/index.mjs",
       "processor/sensors.mjs",
       "processor/measurements.mjs",
+      "processor/raw-measurements.mjs",
       "lib/db.mjs",
+      "lib/dynamodb.mjs",
     ]
     content {
       content  = file("${local.functions_dir}/${source.value}")
@@ -39,8 +43,23 @@ resource "aws_iam_role_policy" "processor_db" {
   policy = local.db_access_policy
 }
 
-# For the event source mapping: Lambda reads the queue and deletes processed messages for the
-# function, using the function's role.
+# Write the raw copy of each message.
+resource "aws_iam_role_policy" "processor_raw" {
+  name = "write-raw-measurements"
+  role = aws_iam_role.processor.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "dynamodb:PutItem"
+      Resource = aws_dynamodb_table.raw_measurements.arn
+    }]
+  })
+}
+
+# For the event source mapping: Lambda reads the queue
+# and deletes processed messages, using the function's role.
 resource "aws_iam_role_policy" "processor_queue" {
   name = "read-queue"
   role = aws_iam_role.processor.id
@@ -72,26 +91,30 @@ resource "aws_lambda_function" "processor" {
   timeout          = 60 # room to wait for a paused database to resume
 
   environment {
-    variables = local.db_env
+    variables = merge(local.db_env, local.raw_table_env)
   }
 
   depends_on = [aws_cloudwatch_log_group.processor, aws_iam_role_policy_attachment.processor_logs]
 }
 
-# Lambda polls the queue and invokes the processor with batches of messages.
+# Lambda polls the queue
+# and invokes the processor with batches of messages.
 resource "aws_lambda_event_source_mapping" "processor" {
   event_source_arn = aws_sqs_queue.measurements.arn
   function_name    = aws_lambda_function.processor.arn
 
-  # Up to 10 messages per invocation, waiting at most 1 s to fill a batch.
+  # Up to 10 messages per invocation,
+  # waiting at most 1 s to fill a batch.
   batch_size                         = 10
   maximum_batching_window_in_seconds = 1
 
-  # The function reports which messages failed; only those return to the queue.
+  # The function reports which messages failed;
+  # only those return to the queue.
   function_response_types = ["ReportBatchItemFailures"]
 
-  # At most 5 processor instances at a time, however long the queue: limits the load on the
-  # database, which is capped at 1 ACU. A batch takes ~0.7 s, so 5 instances handle ~70 msg/s,
+  # At most 5 processor instances at a time, however long the queue:
+  # limits the load on the database, which is capped at 1 ACU.
+  # A batch takes ~0.7 s, so 5 instances handle ~70 msg/s,
   # above the emulator's ~40.
   scaling_config {
     maximum_concurrency = 5

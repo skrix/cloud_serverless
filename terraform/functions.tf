@@ -1,6 +1,8 @@
-# Shared by all Lambda functions: where their code is, the role trust policy, logging, and
-# access to the database. Each function's own file (ingest.tf, processor.tf, ...) builds its zip
-# from an explicit list of files and adds its own permissions.
+# Shared by all Lambda functions: where their code is,
+# the role trust policy, logging, access to the database.
+# Each function's own file (ingest.tf, processor.tf, ...)
+# builds its zip from an explicit list of files
+# and adds its own permissions.
 
 locals {
   functions_dir = "${path.module}/../functions"
@@ -11,7 +13,8 @@ locals {
     DB_NAME        = aws_rds_cluster.main.database_name
   }
 
-  # Run SQL on this cluster through the Data API, which signs in with the secret.
+  # Run SQL on this cluster through the Data API,
+  # which signs in with the secret.
   db_access_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [

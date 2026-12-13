@@ -1,4 +1,5 @@
-// Database admin: Aurora is not reachable from outside AWS (no psql), so the schema and checks run here.
+// Database admin: Aurora is not reachable from outside AWS
+// (no psql), so the schema and checks run here.
 // Invoked by Terraform (migrate) or by hand:
 //   aws lambda invoke --function-name iot-hub-serverless-db-admin \
 //     --payload '{"action":"stats"}' --cli-binary-format raw-in-base64-out out.json

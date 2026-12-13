@@ -1,10 +1,14 @@
-// What processing does for each sensor type. Each function returns what is stored:
-// { value, unit, delta, anomaly }: delta only for light, anomaly is why the value is unusual or null.
+// What processing does for each sensor type.
+// Each function returns what is stored:
+// { value, unit, delta, anomaly }:
+// delta only for light, anomaly is why the value is unusual or null.
 import { query } from '../lib/db.mjs';
 
 const TEMPERATURE_RANGE = { min: -40, max: 60 }; // Cel
 const HUMIDITY_RANGE = { min: 0, max: 100 }; // %
-const LIGHT_MAX_JUMP = 500; // lx between two measurements; more means a light switched on or off
+// In lx, between two measurements.
+// More means a light switched on or off.
+const LIGHT_MAX_JUMP = 500;
 
 // Temperature in any of these units (UCUM codes) is stored in Celsius.
 const TO_CELSIUS = {
@@ -30,12 +34,14 @@ export const PROCESSORS = {
     return { value, unit, anomaly: rangeAnomaly(value, HUMIDITY_RANGE, '%') };
   },
 
-  // Deviation from the previous measurement; a sudden jump is an anomaly.
+  // Deviation from the previous measurement;
+  // a sudden jump is an anomaly.
   async light({ sensor_id, value, unit, measured_at }) {
     if (unit !== 'lx') throw unknownUnit('light', unit);
 
     const previous = await previousValue(sensor_id, measured_at);
-    if (previous === undefined) return { value, unit, anomaly: null }; // first measurement
+    // First measurement
+    if (previous === undefined) return { value, unit, anomaly: null };
 
     const delta = round(value - previous);
     const anomaly = Math.abs(delta) > LIGHT_MAX_JUMP ? `jump of ${delta} lx` : null;
@@ -55,8 +61,9 @@ function round(value) {
   return Number(value.toFixed(2));
 }
 
-// The latest earlier measurement of the same sensor. Messages can arrive out of order,
-// so "previous" means earlier by measured_at, not processed before.
+// The latest earlier measurement of the same sensor.
+// Messages can arrive out of order, so "previous" means earlier by
+// measured_at, not processed before.
 async function previousValue(sensorId, measuredAt) {
   const { rows } = await query(
     `SELECT value FROM measurements
