@@ -1,6 +1,7 @@
-// Checks the query parameters of a history request.
+// Query parameters of both history endpoints (Aurora and DynamoDB).
 // from, to and limit, all optional.
 
+export const DEFAULT_LIMIT = 100;
 const MAX_LIMIT = 1000;
 
 // ISO 8601 with a time zone, e.g.:

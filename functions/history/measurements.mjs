@@ -1,7 +1,6 @@
 // Reads a sensor's processed measurements from Aurora.
 import { query } from '../lib/db.mjs';
-
-const DEFAULT_LIMIT = 100;
+import { DEFAULT_LIMIT } from '../lib/history-params.mjs';
 
 // The index on (sensor_id, measured_at) holds the sensor's rows
 // in time order. Read backwards, it gives the newest first

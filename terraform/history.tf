@@ -13,9 +13,9 @@ data "archive_file" "history" {
   dynamic "source" {
     for_each = [
       "history/index.mjs",
-      "history/validate.mjs",
       "history/measurements.mjs",
       "lib/db.mjs",
+      "lib/history-params.mjs",
       "lib/http.mjs",
     ]
     content {

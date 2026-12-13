@@ -2,7 +2,7 @@
 // The sensor's processed measurements from Aurora,
 // in a time range, newest first.
 import { reply } from '../lib/http.mjs';
-import { validate } from './validate.mjs';
+import { validate } from '../lib/history-params.mjs';
 import { findHistory } from './measurements.mjs';
 
 export async function handler(event) {
