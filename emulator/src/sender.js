@@ -4,63 +4,55 @@ import { log } from './log.js';
 const REQUEST_TIMEOUT_MS = 5000;
 
 // sent: accepted by the receiver (2xx).
-// errors: any other status, or no response at all.
+// errors: any other status, no response, or a failed photo upload.
 const stats = { sent: 0, errors: 0 };
-// Requests started but not finished yet; drain() waits for them.
+// Sends started but not finished yet; drain() waits for them.
 const inFlight = new Set();
 
 export const totals = () => `sent=${stats.sent} errors=${stats.errors}`;
 
 // Starts sending one message and returns right away,
 // without waiting for the response.
-export function send(message) {
-  track(post(message));
-}
-
-// A failure outside send() (a camera upload) counts as an error too.
-export function countError() {
-  stats.errors++;
-}
-
-// Lets drain() wait for this work too (camera uploads).
-export function track(work) {
+// The message may be a promise: a camera's is ready after the upload.
+export function send(sensor, message) {
+  const work = post(sensor, message);
   inFlight.add(work);
   work.finally(() => inFlight.delete(work));
 }
 
-// Resolves when every request already started has finished.
+// Resolves when every send already started has finished.
 export async function drain() {
   await Promise.allSettled(inFlight);
 }
 
 // Sends one message, then counts and logs the outcome. Never throws.
-async function post(message) {
-  const label = `${message.sensor_id} ${message.value} ${message.unit}`;
+async function post(sensor, message) {
   const started = Date.now();
   try {
-    const { ok, status, body } = await request(message);
+    const body = await message;
+    const { ok, status, text } = await request(body);
     if (ok) {
       stats.sent++;
     } else {
       stats.errors++;
     }
-    log(`${label} -> ${status} ${elapsedSince(started)} ${body}`);
+    log(`${sensor.id} ${body.value} ${body.unit} -> ${status} ${elapsedSince(started)} ${text}`);
   } catch (err) {
     stats.errors++;
-    log(`${label} -> ERROR ${elapsedSince(started)} ${err.message}`);
+    log(`${sensor.id} -> ERROR ${elapsedSince(started)} ${err.message}`);
   }
 }
 
 // The HTTP call. Throws when there is no response:
 // receiver down, network error, timeout.
-async function request(message) {
+async function request(body) {
   const res = await fetch(config.ingestUrl, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': config.apiKey },
-    body: JSON.stringify(message),
+    body: JSON.stringify(body),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
-  return { ok: res.ok, status: res.status, body: await res.text() };
+  return { ok: res.ok, status: res.status, text: await res.text() };
 }
 
 function elapsedSince(started) {
