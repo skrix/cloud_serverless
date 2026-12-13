@@ -18,3 +18,8 @@ output "history_url" {
   description = "History of one sensor: replace {sensor_id}, add ?from=&to=&limit="
   value       = "${aws_apigatewayv2_api.main.api_endpoint}/sensors/{sensor_id}/history"
 }
+
+output "dlq_url" {
+  description = "Dead-letter queue: messages the processor failed 3 times"
+  value       = aws_sqs_queue.measurements_dlq.url
+}
