@@ -49,7 +49,7 @@ function describe(sensor) {
 
 function start() {
   const schedule = config.sensors.map(describe);
-  log(`sending to ${config.ingestUrl}: ${schedule.join(', ')}`);
+  log(`sending to ${config.apiUrl}: ${schedule.join(', ')}`);
 
   stopSensors = config.sensors.map(startSensor);
   totalsTimer = setInterval(() => log(`total: ${totals()}`), TOTALS_EVERY_MS);

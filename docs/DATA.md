@@ -97,9 +97,9 @@ GET /sensors/{sensor_id}/history?from=&to=&limit=
 
 ```sh
 cd terraform
-BASE=$(terraform output -raw ingest_url | sed 's|/measurements||')
+API=$(terraform output -raw api_url)
 
-curl "$BASE/sensors/temperature-01/history?from=2026-12-13T10:26:00Z&to=2026-12-13T10:26:01Z&limit=3"
+curl "$API/sensors/temperature-01/history?from=2026-12-13T10:26:00Z&to=2026-12-13T10:26:01Z&limit=3"
 ```
 
 ```json
@@ -117,13 +117,13 @@ curl "$BASE/sensors/temperature-01/history?from=2026-12-13T10:26:00Z&to=2026-12-
 поверне `400`:
 
 ```sh
-curl "$BASE/sensors/temperature-01/history?from=2026-12-13T12:26:00%2B02:00&limit=3"
+curl "$API/sensors/temperature-01/history?from=2026-12-13T12:26:00%2B02:00&limit=3"
 ```
 
 Некоректні параметри:
 
 ```sh
-curl "$BASE/sensors/light-01/history?from=yesterday&limit=0"
+curl "$API/sensors/light-01/history?from=yesterday&limit=0"
 ```
 
 ```json

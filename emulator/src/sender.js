@@ -46,7 +46,7 @@ async function post(sensor, message) {
 // The HTTP call. Throws when there is no response:
 // receiver down, network error, timeout.
 async function request(body) {
-  const res = await fetch(config.ingestUrl, {
+  const res = await fetch(new URL('/measurements', config.apiUrl), {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': config.apiKey },
     body: JSON.stringify(body),

@@ -48,7 +48,7 @@ SQS ──► processor ────────┤
 Те саме повідомлення в обох сховищах:
 
 ```sh
-curl "$BASE/sensors/temperature-01/history?from=2026-12-13T13:00:00Z&to=2026-12-13T13:00:00Z"
+curl "$API/sensors/temperature-01/history?from=2026-12-13T13:00:00Z&to=2026-12-13T13:00:00Z"
 ```
 
 ```json
@@ -57,7 +57,7 @@ curl "$BASE/sensors/temperature-01/history?from=2026-12-13T13:00:00Z&to=2026-12-
 ```
 
 ```sh
-curl "$BASE/sensors/temperature-01/raw-history?from=2026-12-13T13:00:00Z&to=2026-12-13T13:00:00Z"
+curl "$API/sensors/temperature-01/raw-history?from=2026-12-13T13:00:00Z&to=2026-12-13T13:00:00Z"
 ```
 
 ```json

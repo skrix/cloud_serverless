@@ -36,7 +36,7 @@ straight to S3, then sends a measurement with the object key:
 
 | Variable           | Default        |                                  |
 |--------------------|----------------|----------------------------------|
-| `INGEST_URL`       | required       | where measurements are sent      |
+| `API_URL`          | required       | the API: `/measurements`, `/uploads` |
 | `API_KEY`          | required       | sent in the `x-api-key` header   |
 | `DURATION_SECONDS` | `30`           | stop after this many seconds; `0` = until Ctrl+C |
 | `SENSORS_FILE`     | `sensors.json` | sensor ids, types, intervals, locations |
@@ -62,7 +62,7 @@ docker compose up --build                  # DURATION_SECONDS=120 docker compose
 Against the cloud endpoint:
 
 ```sh
-docker compose run --rm --no-deps -e INGEST_URL=<url> -e API_KEY=<key> emulator
+docker compose run --rm --no-deps -e API_URL=<url> -e API_KEY=<key> emulator
 ```
 
 Emulator logs every request with its response, and totals every 5 s:

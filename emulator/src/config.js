@@ -36,10 +36,10 @@ function readImages(dir) {
 }
 
 const sensorsFile = process.env.SENSORS_FILE || DEFAULT_SENSORS_FILE;
-const ingestUrl = process.env.INGEST_URL;
 
 export const config = {
-  ingestUrl,
+  // The API Gateway: /measurements and /uploads.
+  apiUrl: process.env.API_URL,
   apiKey: process.env.API_KEY,
   // Unset or empty: 30 s. 0: until Ctrl+C.
   durationSeconds: Number(process.env.DURATION_SECONDS || DEFAULT_DURATION_SECONDS),
@@ -49,8 +49,8 @@ export const config = {
 
 // Environment
 
-if (!config.ingestUrl || !config.apiKey) {
-  fail('INGEST_URL and API_KEY are required');
+if (!config.apiUrl || !config.apiKey) {
+  fail('API_URL and API_KEY are required');
 }
 if (!Number.isInteger(config.durationSeconds) || config.durationSeconds < 0) {
   fail('DURATION_SECONDS must be a whole number of seconds, 0 or more');

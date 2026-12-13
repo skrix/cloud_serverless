@@ -59,10 +59,10 @@
 
 ```sh
 cd terraform
-URL=$(terraform output -raw ingest_url)
+API=$(terraform output -raw api_url)
 KEY=$(terraform output -raw api_key)
 
-curl -i -X POST "$URL" \
+curl -i -X POST "$API/measurements" \
   -H "x-api-key: $KEY" \
   -H "content-type: application/json" \
   -d '{"sensor_id":"temperature-01","sensor_type":"temperature","value":21.37,"unit":"Cel",
@@ -86,7 +86,7 @@ content-type: application/json
 Некоректне повідомлення повертає всі помилки одразу:
 
 ```sh
-curl -X POST "$URL" -H "x-api-key: $KEY" \
+curl -X POST "$API/measurements" -H "x-api-key: $KEY" \
   -d '{"sensor_id":"t-1","sensor_type":"pressure","value":"21","unit":"Cel",
        "location":{"lat":91,"lon":0},"measured_at":"2026-12-12 20:44"}'
 ```
@@ -104,7 +104,7 @@ curl -X POST "$URL" -H "x-api-key: $KEY" \
 ```sh
 cd emulator
 docker compose run --rm --no-deps \
-  -e INGEST_URL="$(terraform -chdir=../terraform output -raw ingest_url)" \
+  -e API_URL="$(terraform -chdir=../terraform output -raw api_url)" \
   -e API_KEY="$(terraform -chdir=../terraform output -raw api_key)" \
   emulator
 ```

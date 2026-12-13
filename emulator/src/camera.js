@@ -32,10 +32,9 @@ export function nextPhotoDelayMs() {
   return (MIN_PERIOD_SECONDS + Math.random() * range) * 1000;
 }
 
-// POST /uploads on the same API as /measurements.
 // Returns { url, fields, object_key, expires_in }.
 async function requestUpload(sensorId, contentType) {
-  const res = await fetch(new URL('/uploads', config.ingestUrl), {
+  const res = await fetch(new URL('/uploads', config.apiUrl), {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': config.apiKey },
     body: JSON.stringify({ sensor_id: sensorId, content_type: contentType }),
