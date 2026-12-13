@@ -11,7 +11,7 @@ variable "project" {
 }
 
 variable "budget_email" {
-  description = "Where budget alerts are sent"
+  description = "Where budget and dead-letter queue alerts are sent"
   type        = string
 }
 
