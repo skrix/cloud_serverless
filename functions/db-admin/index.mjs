@@ -3,10 +3,10 @@
 // Invoked by Terraform (migrate) or by hand:
 //   aws lambda invoke --function-name iot-hub-serverless-db-admin \
 //     --payload '{"action":"stats"}' --cli-binary-format raw-in-base64-out out.json
-import { createTable, stats, latest, explainHistory } from './measurements.mjs';
+import { applySchema, stats, latest, explainHistory } from './measurements.mjs';
 
 const ACTIONS = {
-  migrate: () => createTable(), // run by Terraform on apply
+  migrate: () => applySchema(), // run by Terraform on apply
   stats: () => stats(),
   latest: () => latest(),
   explain: (event) => explainHistory(event.sensor_id ?? 'temperature-01'),

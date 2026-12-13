@@ -11,7 +11,7 @@ const STATEMENTS = SCHEMA.split(/;\s*$/m).map((s) => s.trim()).filter(Boolean);
 
 // Creates the table if it does not exist yet, then adds
 // columns that came later. Safe to run again.
-export async function createTable() {
+export async function applySchema() {
   for (const statement of STATEMENTS) await query(statement);
   return `schema applied: ${STATEMENTS.length} statements`;
 }
