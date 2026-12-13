@@ -1,4 +1,5 @@
-// SQL for the measurements table: creating it, and checking what is in it.
+// SQL for the measurements table:
+// creating it, and checking what is in it.
 import { readFileSync } from 'node:fs';
 import { query } from '../lib/db.mjs';
 
@@ -25,7 +26,8 @@ export async function latest() {
   return rows;
 }
 
-// How Postgres runs a history query: shows that it reads the (sensor_id, measured_at) index.
+// How Postgres runs a history query:
+// shows that it reads the (sensor_id, measured_at) index.
 export async function explainHistory(sensorId) {
   const { rows } = await query(
     `EXPLAIN ANALYZE

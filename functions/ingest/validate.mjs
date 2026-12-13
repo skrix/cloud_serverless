@@ -1,6 +1,8 @@
 export const SENSOR_TYPES = ['temperature', 'humidity', 'light'];
 
-// ISO 8601 in UTC, e.g. 2026-12-12T21:07:48Z or 2026-12-12T21:07:48.134Z
+// ISO 8601 in UTC, e.g.:
+//   2026-12-12T21:07:48Z
+//   2026-12-12T21:07:48.134Z
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -15,7 +17,8 @@ function isIsoUtc(v) {
   const parsed = new Date(v);
   if (Number.isNaN(parsed.getTime())) return false;
 
-  // Date accepts 2026-02-30 and rolls it over to March 2: a real date comes back unchanged.
+  // Date accepts 2026-02-30 and rolls it over to March 2:
+  // a real date comes back unchanged.
   return parsed.toISOString().slice(0, 10) === v.slice(0, 10);
 }
 
@@ -29,7 +32,8 @@ const FIELDS = {
   measured_at: { check: isIsoUtc,         rule: 'an ISO 8601 UTC time, e.g. 2026-12-12T21:07:48.134Z' },
 };
 
-// Returns the list of problems; an empty list means the message is valid.
+// Returns the list of problems;
+// an empty list means the message is valid.
 export function validate(message) {
   if (!isObject(message)) return ['body must be a JSON object'];
 

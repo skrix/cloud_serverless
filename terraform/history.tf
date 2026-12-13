@@ -1,4 +1,5 @@
-# History Lambda: reads a sensor's measurements from the database. Its route is in api.tf.
+# History Lambda: reads a sensor's processed measurements
+# from Aurora. Its route is in api.tf.
 
 locals {
   history_name = "${var.project}-history"
@@ -54,7 +55,8 @@ resource "aws_lambda_function" "history" {
   filename         = data.archive_file.history.output_path
   source_code_hash = data.archive_file.history.output_base64sha256
   memory_size      = 256
-  timeout          = 29 # API Gateway waits at most 30 s for the response
+  # API Gateway waits at most 30 s for the response
+  timeout = 29
 
   environment {
     variables = local.db_env

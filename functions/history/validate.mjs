@@ -1,12 +1,17 @@
-// Checks the query parameters of a history request: from, to and limit, all optional.
+// Checks the query parameters of a history request.
+// from, to and limit, all optional.
 
 const MAX_LIMIT = 1000;
 
-// ISO 8601 with a time zone: 2026-12-13T10:00:00Z, 2026-12-13T10:00:00.123Z, 2026-12-13T12:00:00+02:00
+// ISO 8601 with a time zone, e.g.:
+//   2026-12-13T10:00:00Z
+//   2026-12-13T10:00:00.123Z
+//   2026-12-13T12:00:00+02:00
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 const TIME_RULE = 'must be an ISO 8601 time with a time zone, e.g. 2026-12-13T10:00:00Z';
 
-// Returns the problems with the parameters that are given; an empty list means they are valid.
+// Returns the problems with the given parameters.
+// An empty list means they are valid.
 export function validate({ from, to, limit }) {
   const problems = [];
 
@@ -18,7 +23,8 @@ export function validate({ from, to, limit }) {
   return problems;
 }
 
-// Date.parse accepts 2026-02-30 and rolls it over to March 2: a real date comes back unchanged.
+// Date.parse accepts 2026-02-30 and rolls it over to March 2.
+// A real date comes back unchanged.
 function isIsoTime(text) {
   if (!ISO_TIME.test(text) || Number.isNaN(Date.parse(text))) return false;
 

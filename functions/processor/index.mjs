@@ -1,5 +1,6 @@
-// Processor: triggered by the queue with a batch of up to 10 messages. Dispatches each message
-// by sensor_type and saves the result. A message already saved is skipped (idempotency).
+// Processor: triggered by the queue, up to 10 messages at a time.
+// Processes each message by sensor_type and saves the result.
+// A message already saved is skipped.
 import { PROCESSORS } from './sensors.mjs';
 import { toRow, save } from './measurements.mjs';
 
@@ -15,7 +16,8 @@ export async function handler(event) {
     }
   }
 
-  // Only the failed messages return to the queue; the rest are deleted from it.
+  // Only the failed messages return to the queue;
+  // the rest are deleted from it.
   return { batchItemFailures };
 }
 

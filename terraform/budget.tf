@@ -1,4 +1,5 @@
-# Alerts at 50% and 100% of the monthly limit. A budget only notifies: it does not stop anything.
+# Alerts at 50% and 100% of the monthly limit.
+# A budget only notifies: it does not stop anything.
 resource "aws_budgets_budget" "monthly" {
   name         = "${var.project}-monthly"
   budget_type  = "COST"

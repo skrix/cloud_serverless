@@ -1,5 +1,6 @@
 // History: GET /sensors/{sensor_id}/history?from=&to=&limit=
-// The sensor's measurements in a time range, newest first.
+// The sensor's processed measurements from Aurora,
+// in a time range, newest first.
 import { reply } from '../lib/http.mjs';
 import { validate } from './validate.mjs';
 import { findHistory } from './measurements.mjs';

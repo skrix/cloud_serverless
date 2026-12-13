@@ -9,8 +9,8 @@ let sensorTimers = [];
 let totalsTimer;
 let stopping = false;
 
-// Sends one measurement every interval_ms. Sends are not awaited: a slow response
-// must not delay the next measurement.
+// Sends one measurement every interval_ms. Sends are not awaited:
+// a slow response must not delay the next measurement.
 function startSensor(sensor) {
   let value; // previous value of this sensor
   return setInterval(() => {
@@ -27,7 +27,8 @@ function start() {
   totalsTimer = setInterval(() => log(`total: ${totals()}`), TOTALS_EVERY_MS);
 }
 
-// Stops sending, waits for requests still in flight, logs the final totals.
+// Stops sending, waits for requests still in flight,
+// logs the final totals.
 // Runs once, even if both the timeout and Ctrl+C trigger it.
 async function stop() {
   if (stopping) return;

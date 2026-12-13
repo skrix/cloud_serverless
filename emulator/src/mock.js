@@ -1,4 +1,5 @@
-// Local stand-in for the cloud endpoint: checks x-api-key, answers 202 with a message id.
+// Local stand-in for the cloud endpoint:
+// checks x-api-key, answers 202 with a message id.
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { log } from './log.js';

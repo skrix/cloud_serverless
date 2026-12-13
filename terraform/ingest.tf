@@ -1,4 +1,5 @@
-# Ingest Lambda: checks x-api-key, validates the body, sends it to the queue.
+# Ingest Lambda:
+# checks x-api-key, validates the body, sends it to the queue.
 
 locals {
   ingest_name = "${var.project}-ingest"
@@ -48,7 +49,8 @@ resource "aws_iam_role_policy" "ingest_send" {
   })
 }
 
-# Created here instead of by Lambda, so it gets a retention period and is removed on destroy.
+# Created here instead of by Lambda,
+# so it gets a retention period and is removed on destroy.
 resource "aws_cloudwatch_log_group" "ingest" {
   name              = "/aws/lambda/${local.ingest_name}"
   retention_in_days = 7
@@ -75,7 +77,8 @@ resource "aws_lambda_function" "ingest" {
   depends_on = [aws_cloudwatch_log_group.ingest, aws_iam_role_policy_attachment.ingest_logs]
 }
 
-# Shared by the emulator and the ingest Lambda; stored only in the Terraform state.
+# Shared by the emulator and the ingest Lambda;
+# stored only in the Terraform state.
 resource "random_password" "api_key" {
   length  = 32
   special = false

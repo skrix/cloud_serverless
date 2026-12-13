@@ -12,7 +12,8 @@ resource "aws_apigatewayv2_stage" "default" {
   name        = "$default"
   auto_deploy = true
 
-  # Caps requests per second, so a runaway client cannot run up the bill.
+  # Caps requests per second,
+  # so a runaway client cannot run up the bill.
   default_route_settings {
     throttling_rate_limit  = 100
     throttling_burst_limit = 200

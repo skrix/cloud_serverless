@@ -1,4 +1,5 @@
-# Database admin: applies the schema on deploy and shows what is in the database.
+# Database admin:
+# applies the schema on deploy and shows what is in the database.
 
 locals {
   db_admin_name = "${var.project}-db-admin"

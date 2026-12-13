@@ -1,10 +1,11 @@
-// Reads a sensor's measurements from the database.
+// Reads a sensor's processed measurements from Aurora.
 import { query } from '../lib/db.mjs';
 
 const DEFAULT_LIMIT = 100;
 
-// The index on (sensor_id, measured_at) finds the sensor's rows in the range already in time
-// order: read backwards, it gives the newest first and stops after :limit rows.
+// The index on (sensor_id, measured_at) holds the sensor's rows
+// in time order. Read backwards, it gives the newest first
+// and stops after :limit rows.
 const HISTORY = `
   SELECT sensor_id, sensor_type, value, unit, lat, lon, delta, anomaly,
          to_char(measured_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS measured_at
@@ -15,8 +16,8 @@ const HISTORY = `
   ORDER BY measured_at DESC
   LIMIT :limit`;
 
-// Newest first. Without from or to the range is open: -infinity and infinity are valid
-// Postgres timestamps.
+// Without from or to the range is open:
+// -infinity and infinity are valid Postgres timestamps.
 export async function findHistory(sensorId, { from, to, limit }) {
   const { rows } = await query(HISTORY, {
     sensor_id: sensorId,
@@ -27,7 +28,8 @@ export async function findHistory(sensorId, { from, to, limit }) {
   return rows.map(toMeasurement);
 }
 
-// Same shape as the message the sensor sent, plus what processing added.
+// Same shape as the sensor's message,
+// plus what processing added.
 function toMeasurement(row) {
   return {
     sensor_id: row.sensor_id,

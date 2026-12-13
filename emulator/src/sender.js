@@ -3,14 +3,16 @@ import { log } from './log.js';
 
 const REQUEST_TIMEOUT_MS = 5000;
 
-// sent: accepted by the receiver (2xx). errors: any other status, or no response at all.
+// sent: accepted by the receiver (2xx).
+// errors: any other status, or no response at all.
 const stats = { sent: 0, errors: 0 };
 // Requests started but not finished yet; drain() waits for them.
 const inFlight = new Set();
 
 export const totals = () => `sent=${stats.sent} errors=${stats.errors}`;
 
-// Starts sending one message and returns right away, without waiting for the response.
+// Starts sending one message and returns right away,
+// without waiting for the response.
 export function send(message) {
   const request = post(message);
   inFlight.add(request);
@@ -40,7 +42,8 @@ async function post(message) {
   }
 }
 
-// The HTTP call. Throws when there is no response: receiver down, network error, timeout.
+// The HTTP call. Throws when there is no response:
+// receiver down, network error, timeout.
 async function request(message) {
   const res = await fetch(config.ingestUrl, {
     method: 'POST',
