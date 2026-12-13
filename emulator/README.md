@@ -38,10 +38,8 @@ straight to S3, then sends a measurement with the object key:
 |--------------------|----------------|----------------------------------|
 | `INGEST_URL`       | required       | where measurements are sent      |
 | `API_KEY`          | required       | sent in the `x-api-key` header   |
-| `UPLOAD_URL`       | `/uploads` next to `INGEST_URL` | where the camera gets its upload |
 | `DURATION_SECONDS` | `30`           | stop after this many seconds; `0` = until Ctrl+C |
 | `SENSORS_FILE`     | `sensors.json` | sensor ids, types, intervals, locations |
-| `IMAGES_DIR`       | `images`       | the camera's `.jpg` / `.png` images |
 
 ## Run
 
