@@ -1,7 +1,7 @@
 // Ingest: checks x-api-key, validates the measurement
 // and puts it on the queue unchanged.
 import { SQSClient, SendMessageCommand } from '@aws-sdk/client-sqs';
-import { reply } from '../lib/http.mjs';
+import { readBody, parseJson, reply } from '../lib/http.mjs';
 import { hasValidKey } from '../lib/api-key.mjs';
 import { validate } from './validate.mjs';
 
@@ -21,21 +21,6 @@ export async function handler(event) {
 
   const messageId = await sendToQueue(body);
   return reply(202, { message_id: messageId });
-}
-
-function readBody(event) {
-  const body = event.body ?? '';
-  return event.isBase64Encoded ? Buffer.from(body, 'base64').toString('utf8') : body;
-}
-
-// Returns undefined when the text is not valid JSON:
-// JSON itself can never produce undefined.
-function parseJson(text) {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
 }
 
 // The message goes to the queue as received:
