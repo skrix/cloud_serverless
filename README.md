@@ -3,7 +3,7 @@
 Lab 3: IoT sensor data processing with serverless services on AWS.
 
 ```
-emulator ─POST─▶ API Gateway ─▶ ingest λ ─▶ SQS ─▶ processor λ ─▶ RDS Proxy ─▶ RDS Postgres
+emulator ─POST─▶ API Gateway ─▶ ingest λ ─▶ SQS ─▶ processor λ ─▶ Data API ─▶ Aurora Serverless v2 (PostgreSQL)
 client ──GET /sensors/{id}/history─▶ API Gateway ─▶ history λ ─┘
 ```
 
