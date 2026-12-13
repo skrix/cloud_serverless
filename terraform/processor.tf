@@ -71,10 +71,11 @@ resource "aws_lambda_event_source_mapping" "processor" {
   # The function reports which messages failed; only those return to the queue.
   function_response_types = ["ReportBatchItemFailures"]
 
-  # At most 2 processor instances at a time, however long the queue: limits the load on the
-  # database, which is capped at 1 ACU.
+  # At most 5 processor instances at a time, however long the queue: limits the load on the
+  # database, which is capped at 1 ACU. A batch takes ~0.7 s, so 5 instances handle ~70 msg/s,
+  # above the emulator's ~40.
   scaling_config {
-    maximum_concurrency = 2
+    maximum_concurrency = 5
   }
 
   depends_on = [aws_iam_role_policy.processor_queue, aws_lambda_invocation.migrate]
