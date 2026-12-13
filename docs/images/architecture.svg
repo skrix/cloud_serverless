@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 800" width="1240" height="800" role="img" aria-label="Emulator posts measurements to API Gateway; ingest sends them to SQS; the processor writes each raw to DynamoDB and processed through the RDS Data API to Aurora; failures go to a dead-letter queue with an email alarm. The camera gets a presigned POST from upload-url, uploads the image straight to S3, then sends a measurement with the key. history reads Aurora and signs image URLs that the client reads from S3; raw-history reads DynamoDB.">
+<rect width="1240" height="800" fill="#fff"/>
+<style>
+text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#101418}
+rect.b{fill:#fff;stroke:#101418;stroke-width:1.5}rect.n{fill:#ffd84a;stroke:#101418;stroke-width:1.5}
+.t{font-size:15px;font-weight:700}.s{font-size:11.5px;fill:#53606b}.l{font-size:11.5px;font-weight:600}
+.dk{fill:#101418}.s.dk{fill:#3a3a2a}.nt{fill:#a87800}
+path.a{fill:none;stroke:#101418;stroke-width:1.5}path.an{fill:none;stroke:#a87800;stroke-width:2.5}
+.mh{fill:#101418}.mhn{fill:#a87800}
+</style>
+<defs>
+<marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mh" d="M0 0 L10 5 L0 10 z"/></marker>
+<marker id="mn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path class="mhn" d="M0 0 L10 5 L0 10 z"/></marker>
+</defs>
+<rect class="b" x="260" y="90" width="180" height="700" rx="10"/>
+<text class="t" x="350" y="118" text-anchor="middle">API Gateway</text>
+<text class="s" x="350" y="136" text-anchor="middle">HTTP API · 100 req/s</text>
+<text class="s" x="430" y="160" text-anchor="end">POST /measurements</text>
+<text class="s" x="430" y="250" text-anchor="end">POST /uploads</text>
+<text class="s" x="430" y="462" text-anchor="end">GET …/history</text>
+<text class="s" x="430" y="752" text-anchor="end">GET …/raw-history</text>
+<rect class="b" x="20" y="110" width="150" height="150" rx="10"/>
+<text class="t" x="95" y="182" text-anchor="middle">Emulator</text>
+<text class="s" x="95" y="200" text-anchor="middle">3 sensors + camera</text>
+<rect class="b" x="20" y="420" width="150" height="60" rx="10"/>
+<text class="t" x="95" y="447" text-anchor="middle">images</text>
+<text class="s" x="95" y="465" text-anchor="middle">S3 · private · 7 days</text>
+<rect class="b" x="20" y="700" width="150" height="60" rx="10"/>
+<text class="t" x="95" y="727" text-anchor="middle">Client</text>
+<text class="s" x="95" y="745" text-anchor="middle">curl · browser</text>
+<rect class="b" x="500" y="110" width="170" height="60" rx="10"/>
+<text class="t" x="585" y="137" text-anchor="middle">ingest</text>
+<text class="s" x="585" y="155" text-anchor="middle">Lambda · key + validation</text>
+<rect class="b" x="500" y="200" width="170" height="60" rx="10"/>
+<text class="t" x="585" y="227" text-anchor="middle">upload-url</text>
+<text class="s" x="585" y="245" text-anchor="middle">Lambda · presigned POST</text>
+<rect class="b" x="740" y="110" width="190" height="60" rx="10"/>
+<text class="t" x="835" y="137" text-anchor="middle">measurements</text>
+<text class="s" x="835" y="155" text-anchor="middle">SQS · visibility 120 s</text>
+<rect class="b" x="1000" y="110" width="190" height="60" rx="10"/>
+<text class="t" x="1095" y="137" text-anchor="middle">measurements-dlq</text>
+<text class="s" x="1095" y="155" text-anchor="middle">SQS · kept 14 days</text>
+<rect class="b" x="1000" y="200" width="190" height="50" rx="10"/>
+<text class="t" x="1095" y="222" text-anchor="middle">Alarm → SNS</text>
+<text class="s" x="1095" y="240" text-anchor="middle">email when DLQ ≥ 1</text>
+<rect class="b" x="740" y="270" width="190" height="60" rx="10"/>
+<text class="t" x="835" y="297" text-anchor="middle">processor</text>
+<text class="s" x="835" y="315" text-anchor="middle">Lambda · batch 10 · ≤ 5 at once</text>
+<rect class="b" x="740" y="410" width="190" height="60" rx="10"/>
+<text class="t" x="835" y="437" text-anchor="middle">RDS Data API</text>
+<text class="s" x="835" y="455" text-anchor="middle">SQL over HTTPS</text>
+<rect class="b" x="1000" y="410" width="190" height="60" rx="10"/>
+<text class="t" x="1095" y="437" text-anchor="middle">Aurora Serverless v2</text>
+<text class="s" x="1095" y="455" text-anchor="middle">PostgreSQL 18 · 0–1 ACU</text>
+<rect class="b" x="500" y="410" width="170" height="60" rx="10"/>
+<text class="t" x="585" y="437" text-anchor="middle">history</text>
+<text class="s" x="585" y="455" text-anchor="middle">Lambda · signs image URLs</text>
+<rect class="b" x="500" y="530" width="170" height="60" rx="10"/>
+<text class="t" x="585" y="557" text-anchor="middle">db-admin</text>
+<text class="s" x="585" y="575" text-anchor="middle">Lambda · run on apply</text>
+<rect class="b" x="500" y="700" width="170" height="60" rx="10"/>
+<text class="t" x="585" y="727" text-anchor="middle">raw-history</text>
+<text class="s" x="585" y="745" text-anchor="middle">Lambda</text>
+<rect class="b" x="1000" y="700" width="190" height="60" rx="10"/>
+<text class="t" x="1095" y="727" text-anchor="middle">raw-measurements</text>
+<text class="s" x="1095" y="745" text-anchor="middle">DynamoDB · sensor_id + measured_at</text>
+<text class="s" x="1095" y="492" text-anchor="middle">password in Secrets Manager</text>
+<path class="a" d="M170 140 H258" marker-end="url(#m)"/>
+<text class="l" x="215" y="132" text-anchor="middle">3 · measurement</text>
+<path class="a" d="M170 230 H258" marker-end="url(#m)"/>
+<text class="l" x="215" y="222" text-anchor="middle">1 · upload URL</text>
+<path class="a" d="M440 140 H498" marker-end="url(#m)"/>
+<path class="a" d="M440 230 H498" marker-end="url(#m)"/>
+<path class="a" d="M95 260 V418" marker-end="url(#m)"/>
+<text class="l" x="103" y="330" text-anchor="start">2 · upload</text>
+<path class="a" d="M95 700 V482" marker-end="url(#m)"/>
+<text class="l" x="103" y="600" text-anchor="start">GET image_url</text>
+<path class="a" d="M670 140 H738" marker-end="url(#m)"/>
+<text class="l" x="704" y="132" text-anchor="middle">send</text>
+<path class="a" d="M930 140 H998" marker-end="url(#m)"/>
+<text class="l" x="964" y="132" text-anchor="middle">3rd fail</text>
+<path class="a" d="M1095 170 V198" marker-end="url(#m)"/>
+<path class="a" d="M835 170 V268" marker-end="url(#m)"/>
+<text class="l" x="845" y="224" text-anchor="start">batches</text>
+<path class="a" d="M835 330 V408" marker-end="url(#m)"/>
+<text class="l" x="845" y="374" text-anchor="start">2 · INSERT</text>
+<path class="a" d="M930 440 H998" marker-end="url(#m)"/>
+<text class="l" x="964" y="432" text-anchor="middle">pool</text>
+<path class="a" d="M670 440 H738" marker-end="url(#m)"/>
+<text class="l" x="704" y="432" text-anchor="middle">SELECT</text>
+<path class="a" d="M670 560 H800 V472" marker-end="url(#m)"/>
+<text class="l" x="735" y="552" text-anchor="middle">CREATE TABLE</text>
+<path class="a" d="M440 440 H498" marker-end="url(#m)"/>
+<path class="a" d="M170 730 H258" marker-end="url(#m)"/>
+<text class="l" x="215" y="722" text-anchor="middle">GET</text>
+<path class="a" d="M440 730 H498" marker-end="url(#m)"/>
+<path class="a" d="M670 730 H998" marker-end="url(#m)"/>
+<text class="l" x="835" y="722" text-anchor="middle">Query</text>
+<path class="a" d="M930 300 H1220 V730 H1192" marker-end="url(#m)"/>
+<text class="l" x="1075" y="292" text-anchor="middle">1 · PutItem raw</text>
+</svg>
