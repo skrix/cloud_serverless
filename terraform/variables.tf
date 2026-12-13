@@ -20,3 +20,9 @@ variable "budget_limit_usd" {
   type        = number
   default     = 5
 }
+
+variable "aurora_version" {
+  description = "Aurora PostgreSQL version; scaling to zero needs 16.3+, 15.7+, 14.12+ or 13.15+"
+  type        = string
+  default     = "18.6"
+}
