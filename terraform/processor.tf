@@ -17,8 +17,10 @@ data "archive_file" "processor" {
       "processor/sensors.mjs",
       "processor/measurements.mjs",
       "processor/raw-measurements.mjs",
+      "processor/images.mjs",
       "lib/db.mjs",
       "lib/dynamodb.mjs",
+      "lib/images.mjs",
     ]
     content {
       content  = file("${local.functions_dir}/${source.value}")
@@ -58,6 +60,13 @@ resource "aws_iam_role_policy" "processor_raw" {
   })
 }
 
+# Check that a camera's image is in S3 (HeadObject).
+resource "aws_iam_role_policy" "processor_images" {
+  name   = "read-camera-images"
+  role   = aws_iam_role.processor.id
+  policy = local.camera_images_read_policy
+}
+
 # For the event source mapping: Lambda reads the queue
 # and deletes processed messages, using the function's role.
 resource "aws_iam_role_policy" "processor_queue" {
@@ -91,7 +100,7 @@ resource "aws_lambda_function" "processor" {
   timeout          = 60 # room to wait for a paused database to resume
 
   environment {
-    variables = merge(local.db_env, local.raw_table_env)
+    variables = merge(local.db_env, local.raw_table_env, local.images_env)
   }
 
   depends_on = [aws_cloudwatch_log_group.processor, aws_iam_role_policy_attachment.processor_logs]
