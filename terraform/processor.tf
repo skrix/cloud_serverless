@@ -1,5 +1,6 @@
-# Processor: reads the queue in batches,
-# processes each measurement and saves it to the database.
+# Processor: reads the queue in batches.
+# Saves each message raw to DynamoDB,
+# processes it and saves the result to Aurora.
 
 locals {
   processor_name = "${var.project}-processor"
@@ -15,7 +16,9 @@ data "archive_file" "processor" {
       "processor/index.mjs",
       "processor/sensors.mjs",
       "processor/measurements.mjs",
+      "processor/raw-measurements.mjs",
       "lib/db.mjs",
+      "lib/dynamodb.mjs",
     ]
     content {
       content  = file("${local.functions_dir}/${source.value}")
@@ -38,6 +41,21 @@ resource "aws_iam_role_policy" "processor_db" {
   name   = "use-database"
   role   = aws_iam_role.processor.id
   policy = local.db_access_policy
+}
+
+# Write the raw copy of each message.
+resource "aws_iam_role_policy" "processor_raw" {
+  name = "write-raw-measurements"
+  role = aws_iam_role.processor.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "dynamodb:PutItem"
+      Resource = aws_dynamodb_table.raw_measurements.arn
+    }]
+  })
 }
 
 # For the event source mapping: Lambda reads the queue
@@ -73,7 +91,7 @@ resource "aws_lambda_function" "processor" {
   timeout          = 60 # room to wait for a paused database to resume
 
   environment {
-    variables = local.db_env
+    variables = merge(local.db_env, local.raw_table_env)
   }
 
   depends_on = [aws_cloudwatch_log_group.processor, aws_iam_role_policy_attachment.processor_logs]
