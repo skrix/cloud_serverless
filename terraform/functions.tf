@@ -1,38 +1,10 @@
-# Shared by the functions that use the database: how their code is packaged and what they may do.
+# Shared by all Lambda functions: where their code is, the role trust policy, logging, and
+# access to the database. Each function's own file (ingest.tf, processor.tf, ...) builds its zip
+# from an explicit list of files and adds its own permissions.
 
 locals {
   functions_dir = "${path.module}/../functions"
 
-  # The files in each database function's zip: its own code plus the shared database client.
-  db_function_files = {
-    processor = [
-      "lib/db.mjs",
-      "processor/index.mjs",
-      "processor/sensors.mjs",
-    ]
-    db-admin = [
-      "lib/db.mjs",
-      "db-admin/index.mjs",
-      "db-admin/schema.sql",
-    ]
-  }
-}
-
-data "archive_file" "db_function" {
-  for_each    = local.db_function_files
-  type        = "zip"
-  output_path = "${path.module}/build/${each.key}.zip"
-
-  dynamic "source" {
-    for_each = each.value
-    content {
-      content  = file("${local.functions_dir}/${source.value}")
-      filename = source.value
-    }
-  }
-}
-
-locals {
   db_env = {
     DB_CLUSTER_ARN = aws_rds_cluster.main.arn
     DB_SECRET_ARN  = aws_rds_cluster.main.master_user_secret[0].secret_arn

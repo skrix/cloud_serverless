@@ -1,15 +1,7 @@
 // Processor: triggered by the queue with a batch of up to 10 messages. Dispatches each message
 // by sensor_type and saves the result. A message already saved is skipped (idempotency).
-import { query } from '../lib/db.mjs';
 import { PROCESSORS } from './sensors.mjs';
-
-// ON CONFLICT DO NOTHING makes saving idempotent: a message delivered twice hits the unique
-// (sensor_id, measured_at) and inserts nothing.
-const INSERT = `
-  INSERT INTO measurements (sensor_id, sensor_type, value, unit, lat, lon, measured_at, delta, anomaly)
-  VALUES (:sensor_id, :sensor_type, :value, :unit, :lat, :lon,
-          CAST(:measured_at AS timestamptz), :delta, :anomaly)
-  ON CONFLICT (sensor_id, measured_at) DO NOTHING`;
+import { toRow, save } from './measurements.mjs';
 
 export async function handler(event) {
   const batchItemFailures = [];
@@ -40,27 +32,6 @@ async function processByType(message) {
   const processType = PROCESSORS[message.sensor_type];
   if (!processType) throw new Error(`unknown sensor_type "${message.sensor_type}"`);
   return processType(message);
-}
-
-// The table row: the message's fields, with value and unit as processing returned them.
-function toRow(message, { value, unit, delta, anomaly }) {
-  return {
-    sensor_id: message.sensor_id,
-    sensor_type: message.sensor_type,
-    value,
-    unit,
-    lat: message.location.lat,
-    lon: message.location.lon,
-    measured_at: message.measured_at,
-    delta,
-    anomaly,
-  };
-}
-
-// Returns whether a row was inserted; false means the message was already saved.
-async function save(row) {
-  const { rowCount } = await query(INSERT, row);
-  return rowCount === 1;
 }
 
 function logRow(row, inserted) {

@@ -4,35 +4,33 @@ locals {
   ingest_name = "${var.project}-ingest"
 }
 
-# Shared by the emulator and the ingest Lambda; stored only in the Terraform state.
-resource "random_password" "api_key" {
-  length  = 32
-  special = false
-}
-
+# The function's code: its own files plus the shared ones from lib/.
 data "archive_file" "ingest" {
   type        = "zip"
-  source_dir  = "${path.module}/../functions/ingest"
   output_path = "${path.module}/build/ingest.zip"
+
+  dynamic "source" {
+    for_each = [
+      "ingest/index.mjs",
+      "ingest/validate.mjs",
+      "lib/http.mjs",
+    ]
+    content {
+      content  = file("${local.functions_dir}/${source.value}")
+      filename = source.value
+    }
+  }
 }
 
 resource "aws_iam_role" "ingest" {
-  name = local.ingest_name
-
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect    = "Allow"
-      Principal = { Service = "lambda.amazonaws.com" }
-      Action    = "sts:AssumeRole"
-    }]
-  })
+  name               = local.ingest_name
+  assume_role_policy = local.lambda_assume_role_policy
 }
 
 # Write its own logs to CloudWatch.
 resource "aws_iam_role_policy_attachment" "ingest_logs" {
   role       = aws_iam_role.ingest.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+  policy_arn = local.logs_policy_arn
 }
 
 # Send to this one queue, nothing else.
@@ -61,7 +59,7 @@ resource "aws_lambda_function" "ingest" {
   role             = aws_iam_role.ingest.arn
   runtime          = "nodejs24.x"
   architectures    = ["arm64"]
-  handler          = "index.handler"
+  handler          = "ingest/index.handler"
   filename         = data.archive_file.ingest.output_path
   source_code_hash = data.archive_file.ingest.output_base64sha256
   memory_size      = 128
@@ -75,4 +73,10 @@ resource "aws_lambda_function" "ingest" {
   }
 
   depends_on = [aws_cloudwatch_log_group.ingest, aws_iam_role_policy_attachment.ingest_logs]
+}
+
+# Shared by the emulator and the ingest Lambda; stored only in the Terraform state.
+resource "random_password" "api_key" {
+  length  = 32
+  special = false
 }

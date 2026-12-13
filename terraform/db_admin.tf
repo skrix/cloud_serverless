@@ -4,6 +4,25 @@ locals {
   db_admin_name = "${var.project}-db-admin"
 }
 
+# The function's code: its own files plus the shared ones from lib/.
+data "archive_file" "db_admin" {
+  type        = "zip"
+  output_path = "${path.module}/build/db-admin.zip"
+
+  dynamic "source" {
+    for_each = [
+      "db-admin/index.mjs",
+      "db-admin/measurements.mjs",
+      "db-admin/schema.sql",
+      "lib/db.mjs",
+    ]
+    content {
+      content  = file("${local.functions_dir}/${source.value}")
+      filename = source.value
+    }
+  }
+}
+
 resource "aws_iam_role" "db_admin" {
   name               = local.db_admin_name
   assume_role_policy = local.lambda_assume_role_policy
@@ -31,8 +50,8 @@ resource "aws_lambda_function" "db_admin" {
   runtime          = "nodejs24.x"
   architectures    = ["arm64"]
   handler          = "db-admin/index.handler"
-  filename         = data.archive_file.db_function["db-admin"].output_path
-  source_code_hash = data.archive_file.db_function["db-admin"].output_base64sha256
+  filename         = data.archive_file.db_admin.output_path
+  source_code_hash = data.archive_file.db_admin.output_base64sha256
   memory_size      = 256
   timeout          = 60 # room to wait for a paused database to resume
 

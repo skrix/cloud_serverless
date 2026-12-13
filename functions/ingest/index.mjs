@@ -1,6 +1,7 @@
 // Ingest: checks x-api-key, validates the measurement and puts it on the queue unchanged.
 import { timingSafeEqual } from 'node:crypto';
 import { SQSClient, SendMessageCommand } from '@aws-sdk/client-sqs';
+import { reply } from '../lib/http.mjs';
 import { validate } from './validate.mjs';
 
 const { QUEUE_URL, API_KEY } = process.env;
@@ -52,12 +53,4 @@ function reject(statusCode, error, details) {
   const body = details ? { error, details } : { error };
   console.log(`${statusCode} ${JSON.stringify(body)}`);
   return reply(statusCode, body);
-}
-
-function reply(statusCode, body) {
-  return {
-    statusCode,
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  };
 }
