@@ -1,8 +1,10 @@
 // Processor: triggered by the queue, up to 10 messages at a time.
-// Processes each message by sensor_type and saves the result.
+// Saves each message raw to DynamoDB,
+// then processes it by sensor_type and saves the result to Aurora.
 // A message already saved is skipped.
 import { PROCESSORS } from './sensors.mjs';
 import { toRow, save } from './measurements.mjs';
+import { saveRaw } from './raw-measurements.mjs';
 
 export async function handler(event) {
   const batchItemFailures = [];
@@ -23,6 +25,7 @@ export async function handler(event) {
 
 async function processRecord(record) {
   const message = JSON.parse(record.body);
+  await saveRaw(message); // first: kept even if processing fails
   const result = await processByType(message);
   const row = toRow(message, result);
   const inserted = await save(row);
