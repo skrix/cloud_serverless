@@ -60,5 +60,6 @@ docs/          документація до завдань
 | [docs/DATA.md](docs/DATA.md) | реляційна база і історія |
 | [docs/DLQ.md](docs/DLQ.md) | черга помилок і аларм |
 | [docs/NOSQL.md](docs/NOSQL.md) | сирі повідомлення в DynamoDB |
+| [docs/BLOB.md](docs/BLOB.md) | зображення камери в S3, presigned URL |
 | [emulator/README.md](emulator/README.md) | запуск емулятора |
 | [functions/README.md](functions/README.md) | будова функцій |
